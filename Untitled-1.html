@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>For You 🌹</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background: #000;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: white;
+        }
+
+        .container {
+            position: relative;
+            text-align: center;
+            z-index: 10;
+        }
+
+        h1 {
+            font-size: 3rem;
+            margin-bottom: 10px;
+            text-shadow: 0 0 10px #ff69b4, 0 0 20px #ff69b4;
+            opacity: 0;
+            animation: fadeIn 3s ease-in forwards;
+        }
+
+        p {
+            font-size: 1.2rem;
+            opacity: 0;
+            animation: fadeIn 3s ease-in 1.5s forwards;
+        }
+
+        /* Flower Canvas */
+        canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+
+        @keyframes fadeIn {
+            to { opacity: 1; }
+        }
+
+        .btn {
+            margin-top: 20px;
+            padding: 10px 20px;
+            background: transparent;
+            border: 2px solid #ff69b4;
+            color: #ff69b4;
+            font-size: 1rem;
+            cursor: pointer;
+            border-radius: 25px;
+            transition: 0.3s;
+            opacity: 0;
+            animation: fadeIn 3s ease-in 3s forwards;
+        }
+
+        .btn:hover {
+            background: #ff69b4;
+            color: white;
+            box-shadow: 0 0 15px #ff69b4;
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="flowerCanvas"></canvas>
+
+    <div class="container">
+        <h1 id="headerText">Happy Valentine's Day</h1>
+        <p>ดอกไม้นี้... สำหรับคุณ</p>
+        <button class="btn" onclick="bloomMore()">ปลูกเพิ่ม 🌱</button>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('flowerCanvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        let flowers = [];
+
+        class Flower {
+            constructor(x, y, color) {
+                this.x = x;
+                this.y = y;
+                this.color = color;
+                this.size = 0;
+                this.maxSize = Math.random() * 20 + 10;
+                this.speed = Math.random() * 0.5 + 0.2;
+                this.petals = [];
+                for(let i=0; i<5; i++) {
+                    this.petals.push(Math.random() * Math.PI * 2);
+                }
+            }
+
+            grow() {
+                if (this.size < this.maxSize) {
+                    this.size += this.speed;
+                }
+                this.draw();
+            }
+
+            draw() {
+                ctx.fillStyle = this.color;
+                ctx.beginPath();
+                // Draw Petals
+                for (let angle of this.petals) {
+                    let px = this.x + Math.cos(angle) * this.size;
+                    let py = this.y + Math.sin(angle) * this.size;
+                    ctx.moveTo(this.x, this.y);
+                    ctx.arc(px, py, this.size/2, 0, Math.PI * 2);
+                }
+                ctx.fill();
+                
+                // Draw Center
+                ctx.fillStyle = "#ffeb3b";
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size/4, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        function createFlower() {
+            const x = Math.random() * canvas.width;
+            const y = Math.random() * canvas.height;
+            const colors = ['#ff4d4d', '#ff99cc', '#ff69b4', '#dda0dd', '#ffffff'];
+            const color = colors[Math.floor(Math.random() * colors.length)];
+            flowers.push(new Flower(x, y, color));
+        }
+
+        function animate() {
+            // ลบ comment บรรทัดด้านล่างถ้าอยากให้ดอกไม้เก่าค่อยๆ จางหาย
+            // ctx.fillStyle = 'rgba(0, 0, 0, 0.02)';
+            // ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            flowers.forEach(flower => flower.grow());
+            requestAnimationFrame(animate);
+        }
+
+        // สร้างดอกไม้ชุดแรก
+        for(let i=0; i<15; i++) {
+            setTimeout(createFlower, i * 200);
+        }
+
+        animate();
+
+        // ฟังก์ชันกดปุ่มแล้วดอกไม้เพิ่ม
+        function bloomMore() {
+            for(let i=0; i<10; i++) {
+                setTimeout(createFlower, i * 100);
+            }
+        }
+
+        // คลิกที่หน้าจอเพื่อปลูกดอกไม้
+        window.addEventListener('click', (e) => {
+            if(e.target.tagName !== 'BUTTON') {
+                const colors = ['#ff4d4d', '#ff99cc', '#ff69b4', '#dda0dd'];
+                const color = colors[Math.floor(Math.random() * colors.length)];
+                flowers.push(new Flower(e.clientX, e.clientY, color));
+            }
+        });
+
+        // ปรับขนาดจอ
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        });
+    </script>
+</body>
+</html>
